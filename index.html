@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">
+<title>クリ帳CSV ローカル Lite（無料BOOTH体験版）</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #182230;
+    --muted: #5b6778;
+    --border: #d9e1ec;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --accent: #0f766e;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --warn-text: #92400e;
+    --danger-bg: #fef2f2;
+    --danger-text: #991b1b;
+    --ok-bg: #ecfdf5;
+    --ok-text: #065f46;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 20px 24px;
+    border-bottom: 3px solid #38bdf8;
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .title-wrap h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.02em; }
+  .title-wrap p { margin: 4px 0 0; font-size: 0.86rem; color: #cbd5e1; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  .badge.safe { background: rgba(16, 185, 129, 0.2); border-color: #34d399; color: #d1fae5; }
+  main { max-width: 1180px; margin: 20px auto 40px; padding: 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 900px) {
+    .grid-2 { grid-template-columns: 1.35fr 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.03rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dropzone {
+    border: 2px dashed #93c5fd;
+    background: #eff6ff;
+    border-radius: 10px;
+    padding: 26px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dropzone.dragover { background: #dbeafe; border-color: var(--primary); transform: scale(1.01); }
+  .dropzone strong { display: block; font-size: 1rem; color: #1e3a8a; }
+  .dropzone span { font-size: 0.84rem; color: var(--muted); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background 0.12s;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover { background: var(--primary-hover); }
+  button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.accent:hover { background: #115e59; }
+  button.danger { color: var(--danger-text); border-color: #fecaca; background: #fff5f5; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .file-chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 0.84rem;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  input[type="text"], input[type="number"], select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.86rem;
+    color: var(--text);
+    background: #fff;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi .label { font-size: 0.76rem; color: var(--muted); }
+  .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    margin-bottom: 10px;
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn-text);
+  }
+  .alert.ok { border-color: #34d399; background: var(--ok-bg); color: var(--ok-text); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .upsell-box {
+    border: 2px solid #2563eb;
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+  .upsell-box h3 { margin: 0 0 6px; color: #1e3a8a; font-size: 1rem; }
+  .disclaimer {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    color: #475569;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="title-wrap">
+      <h1>クリ帳CSV ローカル Lite（無料BOOTH体験版）</h1>
+      <p>BOOTH 売上管理CSVの「1行目問題」自動補正・手数料分離・月別集計をオフラインで無料体験</p>
+    </div>
+    <div class="badges">
+      <span class="badge">LITE 無料体験版（BOOTH単独）</span>
+      <span class="badge safe">外部通信ゼロ（CSP完全遮断）</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid grid-2">
+    <section class="card">
+      <h2>
+        <span>1. 売上CSVを読み込む</span>
+        <button id="btnSample" type="button">サンプルデータでお試し</button>
+      </h2>
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <strong>ここに売上CSVをドラッグ＆ドロップ（またはクリック）</strong>
+        <span>無料体験版は BOOTH 売上管理CSV（UTF-8 / Shift-JIS自動判別）に対応しています</span>
+        <input id="fileInput" type="file" accept=".csv,text/csv"  class="hidden">
+      </div>
+      <div class="btn-row">
+        <button id="btnClear" type="button" class="danger">読み込みをクリア</button>
+      </div>
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. 変換ルール・設定</h2>
+      <div class="field-grid">
+        <label class="field">
+          BOOTH 日付基準
+          <select id="optBoothDate">
+            <option value="payment" selected>支払い日時（推奨）</option>
+            <option value="order">注文日時</option>
+            <option value="ship">発送日時</option>
+          </select>
+        </label>
+        
+      </div>
+
+      
+    </section>
+  </div>
+
+  
+
+  <section class="card" style="margin-top:16px;">
+    <h2>3. 集計サマリー・検算アラート・CSV出力</h2>
+    <div id="alerts"></div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">取込件数（正規化後）</div><div class="val" id="kpiCount">0 件</div></div>
+      <div class="kpi"><div class="label">売上総額（円換算）</div><div class="val" id="kpiGross">¥0</div></div>
+      <div class="kpi"><div class="label">手数料・振込手数料合計</div><div class="val" id="kpiFee">¥0</div></div>
+      <div class="kpi"><div class="label">差引受取額（円換算）</div><div class="val" id="kpiNet">¥0</div></div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button id="btnExportUnified" type="button" class="primary" disabled>統合明細CSVをダウンロード（UTF-8 BOM）</button>
+      <button type="button" disabled title="フル版（Pro）で解放">freee 取引CSV（Pro版）</button>
+      <button type="button" disabled title="フル版（Pro）で解放">マネーフォワード 27列CSV（Pro版）</button>
+      <button type="button" disabled title="フル版（Pro）で解放">弥生会計 25列Shift-JIS（Pro版）</button>
+    </div>
+
+    <h3 style="font-size:0.92rem; margin:14px 0 8px;">月別・販路別サマリー</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>対象月</th>
+            <th>販路</th>
+            <th class="num">件数</th>
+            <th class="num">売上総額(円)</th>
+            <th class="num">手数料合計(円)</th>
+            <th class="num">差引受取額(円)</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTbody">
+          <tr><td colspan="6" style="text-align:center; color:var(--muted);">CSVをドロップするか「サンプルデータでお試し」を押してください</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:0.92rem; margin:16px 0 8px;">明細プレビュー（先頭50件）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>販路</th>
+            <th>ID</th>
+            <th>通貨</th>
+            <th class="num">元通貨売上</th>
+            <th class="num">レート</th>
+            <th class="num">売上(円)</th>
+            <th class="num">手数料(円)</th>
+            <th class="num">差引(円)</th>
+            <th>内容・備考</th>
+          </tr>
+        </thead>
+        <tbody id="detailTbody">
+          <tr><td colspan="10" style="text-align:center; color:var(--muted);">データなし</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="upsell-box">
+    <h3>複数販路・海外ドル建て・会計ソフト3社出力が必要な方へ（フル版 Pro ¥3,480 買い切り）</h3>
+    <p style="margin:0 0 12px; font-size:0.86rem;">
+      有料フル版（月額0円・買い切り）では、<strong>BOOTH / Gumroad / Patreon / note ＋ 汎用カスタム列マッパー（Skeb・FANBOX・DLsite等）</strong>の一括統合、
+      <strong>日付別TTM外貨円換算</strong>、および <strong>freee / マネーフォワード公式27列 / 弥生会計公式25列（純Shift-JIS自動出力）</strong> に対応しています。
+      売上データは一切外部サーバーへ送信されない完全ローカル実行です。
+    </p>
+    <div class="btn-row" style="margin-top:0;">
+      <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH でフル版 Pro（¥3,480）を見る →</a>
+      <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#fff; color:#1e3a8a; border:1px solid #93c5fd; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">オフラインHTML版 Lite（¥0）をダウンロード</a>
+      <a href="https://note.com/hiroshima1989/n/nfd3756c4473b" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#fff; color:#0f766e; border:1px solid #99f6e4; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH売上CSVの3つの罠（解説note）</a>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    <strong>【重要な免責事項・プライバシー保証】</strong><br>
+    1. <strong>データ外部送信ゼロ</strong>：本HTMLは Content-Security-Policy により外部へのネットワーク通信を遮断しています。読み込んだ売上CSVや金額情報がインターネットへ送信されることはありません。<br>
+    2. <strong>税理士法に関する免責</strong>：本ツールは各プラットフォームからダウンロードした売上CSVのデータ整形・集計・フォーマット変換を補助するツールであり、個別の税務相談・税務判断・確定申告の作成代行を行うものではありません。勘定科目・税区分（課税/免税）・計上基準・為替換算ルールの妥当性は、必ず利用者ご自身または税理士・所轄税務署にご確認ください。
+  </div>
+</main>
+
+<script>
+(function() {
+/**
+ * クリ帳CSV ローカル (MG3-A1) — Core Pure JS Engine
+ * Zero dependencies. Runs identically in browsers (offline single HTML) and Node.js (automated tests).
+ *
+ * 注意：本モジュールは売上CSVのデータ整形・集計・フォーマット変換のみを行います。
+ * 個別の税務判断・勘定科目決定・確定申告の代行は行いません。
+ */
+
+const PRODUCT_VERSION = "1.1.0";
+
+// ============================================================================
+// 1. Shift-JIS (CP932) & UTF-8 Decoding / Encoding (Zero External Dependencies)
+// ============================================================================
+
+let _sjisEncodeMap = null;
+
+/**
+ * TextDecoder('shift_jis') から UTF-16 -> Shift-JIS (CP932) 逆引きテーブルを動的生成
+ * 外部ライブラリ完全ゼロで、弥生会計インポート用の本物の Shift-JIS バイト列を生成可能
+ */
+function getShiftJisEncodeMap() {
+  if (_sjisEncodeMap) return _sjisEncodeMap;
+  const map = new Map();
+  const decoder = new TextDecoder("shift_jis");
+
+  // 1バイト ASCII (0x00 - 0x7F) & 半角カナ (0xA1 - 0xDF)
+  for (let b = 0x00; b <= 0x7f; b++) {
+    map.set(String.fromCharCode(b), [b]);
+  }
+  const hankakuBytes = new Uint8Array(0xdf - 0xa1 + 1);
+  for (let i = 0; i < hankakuBytes.length; i++) hankakuBytes[i] = 0xa1 + i;
+  const hankakuStr = decoder.decode(hankakuBytes);
+  for (let i = 0; i < hankakuStr.length; i++) {
+    const ch = hankakuStr[i];
+    if (ch !== "\uFFFD" && !map.has(ch)) {
+      map.set(ch, [0xa1 + i]);
+    }
+  }
+
+  // 2バイト領域: リードバイト 0x81-0x9F, 0xE0-0xFC / トレイルバイト 0x40-0x7E, 0x80-0xFC
+  const pairs = [];
+  const rawBytes = [];
+  const leadRanges = [
+    [0x81, 0x9f],
+    [0xe0, 0xfc],
+  ];
+  for (const [lStart, lEnd] of leadRanges) {
+    for (let l = lStart; l <= lEnd; l++) {
+      for (let t = 0x40; t <= 0xfc; t++) {
+        if (t === 0x7f) continue;
+        pairs.push([l, t]);
+        rawBytes.push(l, t);
+      }
+    }
+  }
+  const decoded = decoder.decode(new Uint8Array(rawBytes));
+  // 1ペアが1文字（または置換文字）に対応することを安全にマップするため、チャンク単位ではなく
+  // 改行区切り（0x0A）で結合してデコードすれば文字ズレが100%防げる
+  const sepBytes = new Uint8Array(pairs.length * 3);
+  for (let i = 0; i < pairs.length; i++) {
+    sepBytes[i * 3] = pairs[i][0];
+    sepBytes[i * 3 + 1] = pairs[i][1];
+    sepBytes[i * 3 + 2] = 0x0a;
+  }
+  const parts = decoder.decode(sepBytes).split("\n");
+  for (let i = 0; i < pairs.length; i++) {
+    const ch = parts[i];
+    if (ch && ch.length === 1 && ch !== "\uFFFD" && !map.has(ch)) {
+      map.set(ch, pairs[i]);
+    }
+  }
+
+  // 波ダッシュ (U+301C) -> 全角チルダ (U+FF5E) 等の実務フォールバック
+  if (!map.has("\u301C") && map.has("\uFF5E")) {
+    map.set("\u301C", map.get("\uFF5E"));
+  }
+  if (!map.has("\u2212") && map.has("\uFF0D")) {
+    map.set("\u2212", map.get("\uFF0D"));
+  }
+  if (!map.has("\u00A5") && map.has("\\")) {
+    map.set("\u00A5", [0x5c]);
+  }
+
+  void decoded;
+  _sjisEncodeMap = map;
+  return map;
+}
+
+function encodeShiftJis(text) {
+  const map = getShiftJisEncodeMap();
+  const out = [];
+  for (const ch of String(text || "")) {
+    const bytes = map.get(ch);
+    if (bytes) {
+      for (const b of bytes) out.push(b);
+    } else {
+      // Shift-JIS で表現できない絵文字・特殊記号は安全な '?' (0x3F) へ置換
+      out.push(0x3f);
+    }
+  }
+  return new Uint8Array(out);
+}
+
+/**
+ * Uint8Array / ArrayBuffer を UTF-8 (BOM除去) または Shift-JIS として自動判別デコード
+ */
+function decodeCsvBytes(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  // UTF-8 BOM check
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    return {
+      text: new TextDecoder("utf-8").decode(bytes.subarray(3)),
+      encoding: "utf-8-bom",
+    };
+  }
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return { text, encoding: "utf-8" };
+  } catch {
+    const text = new TextDecoder("shift_jis").decode(bytes);
+    return { text, encoding: "shift_jis" };
+  }
+}
+
+// ============================================================================
+// 2. RFC 4180 Compliant CSV Parser & Escaper
+// ============================================================================
+
+function parseCsvText(text) {
+  const normalized = String(text || "")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
+
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < normalized.length; i++) {
+    const ch = normalized[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (normalized[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  // 空行除去
+  const nonEmpty = rows.filter((r) => r.some((cell) => String(cell).trim() !== ""));
+  if (nonEmpty.length === 0) return { headers: [], rows: [] };
+
+  const headers = nonEmpty[0].map((h) => String(h).trim());
+  const dataRows = nonEmpty.slice(1).map((r) => {
+    const obj = {};
+    for (let i = 0; i < headers.length; i++) {
+      obj[headers[i]] = r[i] !== undefined ? String(r[i]).trim() : "";
+    }
+    return obj;
+  });
+
+  return { headers, rows: dataRows };
+}
+
+function escapeCsvCell(value) {
+  const s = value === null || value === undefined ? "" : String(value);
+  if (/[",\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+function toCsvString(matrix, { crlf = true } = {}) {
+  const sep = crlf ? "\r\n" : "\n";
+  return matrix.map((row) => row.map(escapeCsvCell).join(",")).join(sep) + sep;
+}
+
+// ============================================================================
+// 3. Number, Date & FX (TTM) Utilities
+// ============================================================================
+
+function parseNumber(raw) {
+  if (raw === null || raw === undefined) return 0;
+  const cleaned = String(raw)
+    .replace(/[¥$€£,\s円]/g, "")
+    .replace(/^\((.+)\)$/, "-$1")
+    .trim();
+  if (!cleaned) return 0;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function normalizeDate(raw, { convertUtcToJst = false } = {}) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+
+  // ISO / UTC timestamp e.g. 2026-01-15T20:30:00Z or 2026-01-15 20:30:00 UTC
+  if (convertUtcToJst && (/T\d{2}:\d{2}/.test(s) || /UTC$/i.test(s) || /Z$/i.test(s))) {
+    const isoCandidate = s.replace(/\s+UTC$/i, "Z").replace(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/, "$1T$2");
+    const dt = new Date(isoCandidate);
+    if (!Number.isNaN(dt.getTime())) {
+      const jst = new Date(dt.getTime() + 9 * 60 * 60 * 1000);
+      const y = jst.getUTCFullYear();
+      const m = String(jst.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(jst.getUTCDate()).padStart(2, "0");
+      return `${y}/${m}/${d}`;
+    }
+  }
+
+  // YYYY/MM/DD or YYYY-MM-DD (with optional time)
+  let m = s.match(/^(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/);
+  if (m) {
+    return `${m[1]}/${m[2].padStart(2, "0")}/${m[3].padStart(2, "0")}`;
+  }
+
+  // YYYY-MM or YYYY/MM (Patreon Monthly Payouts / note Monthly) -> 月末日を採用
+  m = s.match(/^(\d{4})[\/\-年](\d{1,2})月?$/);
+  if (m) {
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return `${year}/${String(month).padStart(2, "0")}/${String(lastDay).padStart(2, "0")}`;
+  }
+
+  // MM/DD/YYYY (US format)
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) {
+    return `${m[3]}/${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}`;
+  }
+
+  return s;
+}
+
+function roundAmount(value, mode = "floor") {
+  if (!Number.isFinite(value)) return 0;
+  if (mode === "round") return Math.round(value);
+  if (mode === "ceil") return Math.ceil(value);
+  return Math.trunc(value); // floor toward zero for accounting safety
+}
+
+/**
+ * TTM為替レートCSV（例: Date,USD,EUR または 日付,通貨,TTM）をパース
+ * 返り値: { USD: Map("2026/01/15" -> 152.5), ... }
+ */
+function parseTtmRateCsv(text) {
+  const { headers, rows } = parseCsvText(text);
+  const ratesByCurrency = {};
+  if (headers.length === 0) return ratesByCurrency;
+
+  const dateCol = findCol(headers, ["日付", "date", "年月日", "取引日"]);
+  const currencyCol = findCol(headers, ["通貨", "currency"]);
+  const rateCol = findCol(headers, ["ttm", "レート", "rate", "仲値"]);
+
+  if (dateCol && currencyCol && rateCol) {
+    for (const r of rows) {
+      const d = normalizeDate(r[dateCol]);
+      const cur = String(r[currencyCol] || "").toUpperCase().trim();
+      const val = parseNumber(r[rateCol]);
+      if (d && cur && val > 0) {
+        if (!ratesByCurrency[cur]) ratesByCurrency[cur] = new Map();
+        ratesByCurrency[cur].set(d, val);
+      }
+    }
+    return ratesByCurrency;
+  }
+
+  // 横持ち形式: Date, USD, EUR, GBP...
+  if (dateCol) {
+    for (const h of headers) {
+      if (h === dateCol) continue;
+      const cur = h.toUpperCase().replace(/[^A-Z]/g, "");
+      if (cur.length === 3) {
+        if (!ratesByCurrency[cur]) ratesByCurrency[cur] = new Map();
+        for (const r of rows) {
+          const d = normalizeDate(r[dateCol]);
+          const val = parseNumber(r[h]);
+          if (d && val > 0) ratesByCurrency[cur].set(d, val);
+        }
+      }
+    }
+  }
+  return ratesByCurrency;
+}
+
+/**
+ * 取引日に対応するTTMレートを検索（土日祝などで当日がない場合は最大7日前まで直前営業日を探索）
+ */
+function lookupExchangeRate(dateStr, currency, fxConfig = {}) {
+  const cur = String(currency || "JPY").toUpperCase();
+  if (cur === "JPY") return { rate: 1, source: "JPY" };
+
+  const ttmTable = fxConfig.ttmRates && fxConfig.ttmRates[cur];
+  if (ttmTable && ttmTable.size > 0 && /^\d{4}\/\d{2}\/\d{2}$/.test(dateStr)) {
+    if (ttmTable.has(dateStr)) {
+      return { rate: ttmTable.get(dateStr), source: `TTM(${dateStr})` };
+    }
+    // 直前営業日フォールバック（最大10日前）
+    const [y, m, d] = dateStr.split("/").map(Number);
+    const base = new Date(Date.UTC(y, m - 1, d));
+    for (let offset = 1; offset <= 10; offset++) {
+      const prev = new Date(base.getTime() - offset * 86400000);
+      const key = `${prev.getUTCFullYear()}/${String(prev.getUTCMonth() + 1).padStart(2, "0")}/${String(prev.getUTCDate()).padStart(2, "0")}`;
+      if (ttmTable.has(key)) {
+        return { rate: ttmTable.get(key), source: `TTM直前営業日(${key})` };
+      }
+    }
+  }
+
+  const fixedRates = fxConfig.fixedRates || { USD: 150, EUR: 162, GBP: 190 };
+  if (fixedRates[cur] && Number(fixedRates[cur]) > 0) {
+    return { rate: Number(fixedRates[cur]), source: `固定レート(${fixedRates[cur]})` };
+  }
+
+  return { rate: null, source: "MISSING_RATE" };
+}
+
+// ============================================================================
+// 4. Platform Auto-Detection & Parsers
+// ============================================================================
+
+function findCol(headers, candidates) {
+  const lowerMap = new Map(headers.map((h) => [h.toLowerCase().trim(), h]));
+  for (const c of candidates) {
+    const exact = lowerMap.get(c.toLowerCase());
+    if (exact) return exact;
+  }
+  for (const c of candidates) {
+    const lc = c.toLowerCase();
+    for (const h of headers) {
+      if (h.toLowerCase().includes(lc)) return h;
+    }
+  }
+  return null;
+}
+
+function detectPlatform(headers) {
+  const joined = headers.map((h) => h.toLowerCase()).join(" | ");
+  if (
+    headers.some((h) => h.includes("注文番号")) &&
+    (headers.some((h) => h.includes("BOOST")) ||
+      headers.some((h) => h.includes("受取金額")) ||
+      headers.some((h) => h.includes("バリエーション")))
+  ) {
+    return "booth";
+  }
+  if (
+    joined.includes("gumroad fee") ||
+    (joined.includes("purchase id") && joined.includes("item name")) ||
+    (joined.includes("sale id") && joined.includes("net total"))
+  ) {
+    return "gumroad";
+  }
+  if (
+    joined.includes("finalized earnings") ||
+    joined.includes("total payout") ||
+    joined.includes("payout fees") ||
+    (joined.includes("patron") && joined.includes("pledge"))
+  ) {
+    return "patreon";
+  }
+  if (
+    (headers.some((h) => h.includes("決済/返金日時")) && headers.some((h) => h.includes("販売額"))) ||
+    (headers.some((h) => h.includes("振込手数料")) &&
+      headers.some((h) => h.includes("売上")) &&
+      headers.some((h) => h.includes("手数料")))
+  ) {
+    return "note";
+  }
+  if (
+    headers.some((h) => h.includes("売上確定日")) &&
+    (headers.some((h) => h.includes("トークルーム")) || headers.some((h) => h.includes("売上金額")))
+  ) {
+    return "coconala";
+  }
+  return "custom";
+}
+
+/**
+ * BOOTH 売上管理CSV パーサー
+ * 【最重要機能】同一注文番号の複数行（1行目にのみ日時・送料・手数料・受取金額が入るクセ）を
+ * 注文単位で正確にグルーピングし、二重計上・空欄抜けを防止する。
+ */
+function parseBoothRows(headers, rows, options = {}) {
+  const dateBasis = options.boothDateBasis || "payment"; // payment | order | ship
+  const orderCol = findCol(headers, ["注文番号"]);
+  const itemCol = findCol(headers, ["商品名"]);
+  const subtotalCol = findCol(headers, ["小計"]);
+  const unitPriceCol = findCol(headers, ["単価"]);
+  const qtyCol = findCol(headers, ["数量"]);
+  const boostCol = findCol(headers, ["BOOST", "ブースト"]);
+  const shippingCol = findCol(headers, ["送料"]);
+  const feeCol = findCol(headers, ["サービス利用料", "決済手数料", "公認販売手数料", "手数料"]);
+  const warehouseFeeCol = findCol(headers, ["倉庫手数料", "保管料"]);
+  const netCol = findCol(headers, ["受取金額"]);
+
+  const paymentDateCol = findCol(headers, ["支払い日時", "支払日時"]);
+  const orderDateCol = findCol(headers, ["注文日時"]);
+  const shipDateCol = findCol(headers, ["発送日時"]);
+
+  const chooseDateCol = () => {
+    if (dateBasis === "order") return orderDateCol || paymentDateCol || shipDateCol;
+    if (dateBasis === "ship") return shipDateCol || paymentDateCol || orderDateCol;
+    return paymentDateCol || orderDateCol || shipDateCol;
+  };
+  const primaryDateCol = chooseDateCol();
+
+  const grouped = new Map();
+  let multiRowFixCount = 0;
+
+  for (let idx = 0; idx < rows.length; idx++) {
+    const r = rows[idx];
+    const orderId = (orderCol && r[orderCol]) || `BOOTH-ROW-${idx + 1}`;
+    const lineSubtotal = subtotalCol
+      ? parseNumber(r[subtotalCol])
+      : parseNumber(unitPriceCol ? r[unitPriceCol] : 0) * Math.max(1, parseNumber(qtyCol ? r[qtyCol] : 1));
+    const lineBoost = boostCol ? parseNumber(r[boostCol]) : 0;
+    const lineShipping = shippingCol ? parseNumber(r[shippingCol]) : 0;
+    const lineFee = feeCol ? Math.abs(parseNumber(r[feeCol])) : 0;
+    const lineWarehouseFee = warehouseFeeCol ? Math.abs(parseNumber(r[warehouseFeeCol])) : 0;
+    const lineNet = netCol ? parseNumber(r[netCol]) : 0;
+    const itemName = itemCol ? r[itemCol] : "";
+    const rawDate =
+      (primaryDateCol && r[primaryDateCol]) ||
+      (paymentDateCol && r[paymentDateCol]) ||
+      (orderDateCol && r[orderDateCol]) ||
+      "";
+
+    if (!grouped.has(orderId)) {
+      grouped.set(orderId, {
+        orderId,
+        date: normalizeDate(rawDate),
+        items: itemName ? [itemName] : [],
+        subtotal: lineSubtotal,
+        boost: lineBoost,
+        shipping: lineShipping,
+        fee: lineFee,
+        warehouseFee: lineWarehouseFee,
+        netReported: lineNet,
+        lineCount: 1,
+      });
+    } else {
+      multiRowFixCount += 1;
+      const g = grouped.get(orderId);
+      g.lineCount += 1;
+      if (itemName) g.items.push(itemName);
+      g.subtotal += lineSubtotal;
+      // 2行目以降にも BOOST や手数料が入っている場合のみ加算（空欄は0）
+      g.boost += lineBoost;
+      if (!g.date && rawDate) g.date = normalizeDate(rawDate);
+      if (g.shipping === 0 && lineShipping !== 0) g.shipping = lineShipping;
+      if (g.fee === 0 && lineFee !== 0) g.fee = lineFee;
+      if (g.warehouseFee === 0 && lineWarehouseFee !== 0) g.warehouseFee = lineWarehouseFee;
+      if (g.netReported === 0 && lineNet !== 0) g.netReported = lineNet;
+    }
+  }
+
+  const warnings = [];
+  if (multiRowFixCount > 0) {
+    warnings.push(
+      `BOOTHの「同一注文・複数行（1行目のみ金額記載）」を ${multiRowFixCount} 行検出し、注文番号単位で自動統合・重複防止しました。`
+    );
+  }
+
+  const records = [];
+  for (const g of grouped.values()) {
+    const gross = g.subtotal + g.boost + g.shipping;
+    const totalFee = g.fee + g.warehouseFee;
+    const net = g.netReported > 0 ? g.netReported : gross - totalFee;
+    const summaryItem =
+      g.items.length > 1 ? `${g.items[0]} ほか${g.items.length - 1}点` : g.items[0] || "BOOTH売上";
+
+    records.push({
+      id: g.orderId,
+      platform: "BOOTH",
+      date: g.date,
+      currency: "JPY",
+      grossOriginal: gross,
+      feeOriginal: totalFee,
+      payoutFeeOriginal: 0,
+      netOriginal: net,
+      itemSummary: summaryItem,
+      note: g.boost > 0 ? `BOOST ¥${g.boost}含` : "",
+      isRefund: gross < 0 || net < 0,
+    });
+  }
+
+  return { records, warnings };
+}
+
+/**
+ * Gumroad Sales CSV パーサー（USD等外貨対応・UTC->JST変換オプション）
+ */
+function parseGumroadRows(headers, rows, options = {}) {
+  const convertUtcToJst = options.convertUtcToJst !== false;
+  const idCol = findCol(headers, ["Purchase ID", "Sale ID", "Order ID"]);
+  const dateCol = findCol(headers, ["Created At", "Purchase Date", "Date"]);
+  const itemCol = findCol(headers, ["Item Name", "Product Name", "Product"]);
+  const grossCol = findCol(headers, ["Price ($)", "Gross Total", "Price", "Total"]);
+  const feeCol = findCol(headers, ["Gumroad Fee ($)", "Gumroad Fee", "Fee"]);
+  const netCol = findCol(headers, ["Net Total ($)", "Net Total", "Net"]);
+  const curCol = findCol(headers, ["Currency", "Payout Currency"]);
+  const refundedCol = findCol(headers, ["Refunded"]);
+
+  const warnings = [];
+  const records = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const isRefundedFlag =
+      refundedCol && /^(true|yes|1)$/i.test(String(r[refundedCol] || "").trim());
+    const gross = parseNumber(grossCol ? r[grossCol] : 0);
+    const fee = Math.abs(parseNumber(feeCol ? r[feeCol] : 0));
+    const netRaw = netCol && r[netCol] !== "" ? parseNumber(r[netCol]) : gross - fee;
+    const currency =
+      curCol && r[curCol] && /^[A-Za-z]{3}$/.test(r[curCol])
+        ? r[curCol].toUpperCase()
+        : "USD";
+
+    if (isRefundedFlag && gross >= 0) {
+      warnings.push(
+        `Gumroad行 ${i + 2} (${idCol ? r[idCol] : "ID不明"}) は Refunded=true です。返金・取消扱いとして金額を確認してください。`
+      );
+    }
+
+    records.push({
+      id: (idCol && r[idCol]) || `GUMROAD-${i + 1}`,
+      platform: "Gumroad",
+      date: normalizeDate(dateCol ? r[dateCol] : "", { convertUtcToJst }),
+      currency,
+      grossOriginal: isRefundedFlag && gross > 0 ? 0 : gross,
+      feeOriginal: isRefundedFlag && gross > 0 ? 0 : fee,
+      payoutFeeOriginal: 0,
+      netOriginal: isRefundedFlag && gross > 0 ? 0 : netRaw,
+      itemSummary: (itemCol && r[itemCol]) || "Gumroad Sales",
+      note: isRefundedFlag ? "返金済(Refunded)" : "",
+      isRefund: isRefundedFlag || gross < 0,
+    });
+  }
+
+  return { records, warnings };
+}
+
+/**
+ * Patreon Payouts / Detailed Earnings CSV パーサー
+ */
+function parsePatreonRows(headers, rows) {
+  const dateCol = findCol(headers, ["Month", "Date", "Timestamp"]);
+  const curCol = findCol(headers, ["Currency"]);
+  const grossCol = findCol(headers, ["Finalized earnings", "Gross Amount", "Gross"]);
+  const feeCol = findCol(headers, ["Fees", "Platform Fee", "Patreon Fee"]);
+  const payoutFeeCol = findCol(headers, ["Payout fees", "Payout Fee"]);
+  const netCol = findCol(headers, ["Total payout", "Net Amount", "Net"]);
+  const typeCol = findCol(headers, ["Transaction Type", "Type"]);
+
+  const warnings = [];
+  const records = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const gross = parseNumber(grossCol ? r[grossCol] : 0);
+    const fee = Math.abs(parseNumber(feeCol ? r[feeCol] : 0));
+    const payoutFee = Math.abs(parseNumber(payoutFeeCol ? r[payoutFeeCol] : 0));
+    const net =
+      netCol && r[netCol] !== "" ? parseNumber(r[netCol]) : gross - fee - payoutFee;
+    const currency =
+      curCol && r[curCol] && /^[A-Za-z]{3}$/.test(r[curCol])
+        ? r[curCol].toUpperCase()
+        : "USD";
+
+    records.push({
+      id: `PATREON-${i + 1}`,
+      platform: "Patreon",
+      date: normalizeDate(dateCol ? r[dateCol] : ""),
+      currency,
+      grossOriginal: gross,
+      feeOriginal: fee,
+      payoutFeeOriginal: payoutFee,
+      netOriginal: net,
+      itemSummary: (typeCol && r[typeCol]) || "Patreon Earnings",
+      note: payoutFee > 0 ? `出金手数料 ${currency} ${payoutFee}` : "",
+      isRefund: gross < 0 || net < 0,
+    });
+  }
+
+  return { records, warnings };
+}
+
+/**
+ * note 売上一覧CSV / 販売履歴CSV 両対応パーサー
+ */
+function parseNoteRows(headers, rows) {
+  const isSalesDetail = headers.some((h) => h.includes("決済/返金日時"));
+  const warnings = [];
+  const records = [];
+
+  if (isSalesDetail) {
+    warnings.push(
+      "noteの「販売履歴CSV」が読み込まれました。このCSVには公式の手数料列が含まれないため、正確な手数料分離にはnote売上管理の「売上一覧CSV」の併用をおすすめします（現在は手数料0円として出力しています）。"
+    );
+    const dateCol = findCol(headers, ["決済/返金日時"]);
+    const itemCol = findCol(headers, ["コンテンツ名"]);
+    const grossCol = findCol(headers, ["販売額"]);
+    const idCol = findCol(headers, ["取引ID"]);
+    const typeCol = findCol(headers, ["決済種別"]);
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const gross = parseNumber(grossCol ? r[grossCol] : 0);
+      const isRefund = typeCol && String(r[typeCol] || "").includes("返金");
+      const signedGross = isRefund && gross > 0 ? -gross : gross;
+      records.push({
+        id: (idCol && r[idCol]) || `NOTE-D-${i + 1}`,
+        platform: "note",
+        date: normalizeDate(dateCol ? r[dateCol] : ""),
+        currency: "JPY",
+        grossOriginal: signedGross,
+        feeOriginal: 0,
+        payoutFeeOriginal: 0,
+        netOriginal: signedGross,
+        itemSummary: (itemCol && r[itemCol]) || "note販売",
+        note: isRefund ? "返金" : "販売履歴CSV(手数料列なし)",
+        isRefund: signedGross < 0,
+      });
+    }
+    return { records, warnings };
+  }
+
+  // 売上一覧CSV（月別売上・手数料・振込手数料）
+  const dateCol = findCol(headers, ["年月", "対象月", "月", "日付", "date"]);
+  const grossCol = findCol(headers, ["売上金額", "売上"]);
+  const feeCol = findCol(headers, ["手数料", "事務手数料", "決済手数料"]);
+  const payoutFeeCol = findCol(headers, ["振込手数料"]);
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const gross = parseNumber(grossCol ? r[grossCol] : 0);
+    // 手数料列と振込手数料列が同じにならないよう厳密分離
+    const payoutFee = payoutFeeCol ? Math.abs(parseNumber(r[payoutFeeCol])) : 0;
+    const fee =
+      feeCol && feeCol !== payoutFeeCol ? Math.abs(parseNumber(r[feeCol])) : 0;
+
+    records.push({
+      id: `NOTE-M-${i + 1}`,
+      platform: "note",
+      date: normalizeDate(dateCol ? r[dateCol] : ""),
+      currency: "JPY",
+      grossOriginal: gross,
+      feeOriginal: fee,
+      payoutFeeOriginal: payoutFee,
+      netOriginal: gross - fee - payoutFee,
+      itemSummary: "note月次売上",
+      note: payoutFee > 0 ? `振込手数料 ¥${payoutFee}` : "",
+      isRefund: gross < 0,
+    });
+  }
+
+  return { records, warnings };
+}
+
+/**
+ * ココナラ 全期間売上CSV パーサー（v1.1追加・公式9列名対応）
+ * 列名例: 売上確定日,種別,トークルーム・ブログNo,サービス・ブログ名,購入者ID,購入者名,内訳,売上金額,振込状況
+ * ※ココナラCSVには手数料列（22%税込）が存在しないため、売上金額が「手数料控除後（手取り）」か
+ *  「控除前（総額）」かをユーザーが明示選択できる安全設計（デフォルト: net_after_22pct）
+ */
+function parseCoconalaRows(headers, rows, options = {}) {
+  const mode = options.coconalaFeeMode || "net_after_22pct"; // "net_after_22pct" | "gross_before_22pct" | "as_is_no_calc"
+  const feeRate = 0.22;
+  const dateCol = findCol(headers, ["売上確定日", "日付"]);
+  const itemCol = findCol(headers, ["サービス・ブログ名", "サービス名", "内訳"]);
+  const idCol = findCol(headers, ["トークルーム・ブログNo", "決済No"]);
+  const amountCol = findCol(headers, ["売上金額", "金額"]);
+  const detailCol = findCol(headers, ["内訳", "種別"]);
+
+  const warnings = [
+    "ココナラの公式売上CSVには手数料（22%税込）および源泉徴収の列が含まれません。画面設定の「ココナラ手数料モード」と実際の振込・売上明細を照合のうえご利用ください。",
+  ];
+
+  const records = rows.map((r, i) => {
+    const rawVal = parseNumber(amountCol ? r[amountCol] : 0);
+    let gross = rawVal;
+    let fee = 0;
+    let net = rawVal;
+
+    if (mode === "net_after_22pct" && rawVal > 0) {
+      // 売上金額が22%控除後の手取り額の場合：総額 = Math.round(手取り / 0.78), 手数料 = 総額 - 手取り
+      gross = Math.round(rawVal / (1 - feeRate));
+      fee = Math.max(0, gross - rawVal);
+      net = rawVal;
+    } else if (mode === "gross_before_22pct" && rawVal > 0) {
+      gross = rawVal;
+      fee = Math.floor(rawVal * feeRate);
+      net = gross - fee;
+    }
+
+    return {
+      id: (idCol && r[idCol]) || `COCONALA-${i + 1}`,
+      platform: "ココナラ",
+      date: normalizeDate(dateCol ? r[dateCol] : ""),
+      currency: "JPY",
+      grossOriginal: gross,
+      feeOriginal: fee,
+      payoutFeeOriginal: 0,
+      netOriginal: net,
+      itemSummary: (itemCol && r[itemCol]) || "ココナラ売上",
+      note: detailCol && r[detailCol] ? `${r[detailCol]} (${mode})` : mode,
+      isRefund: rawVal < 0,
+    };
+  });
+
+  return { records, warnings };
+}
+
+/**
+ * CSV非対応販路（pixivFANBOX 等）の月次かんたん手入力レコード生成（v1.1追加）
+ * FANBOX公式仕様: 全年齢 10% / R-18 12.9%（端数切り捨て）、振込手数料 200円(3万円未満)/300円(3万円以上)/0円(PayPal)
+ */
+function buildManualMonthlyRecord(entry = {}) {
+  const platform = String(entry.platform || "pixivFANBOX").trim() || "pixivFANBOX";
+  const yearMonth = String(entry.yearMonth || "").trim(); // e.g. "2026-01"
+  const date = normalizeDate(yearMonth);
+  const gross = Math.max(0, Math.round(Number(entry.grossJpy || 0)));
+  const feeRatePercent = Number(entry.feeRatePercent ?? 10);
+  const fee =
+    entry.feeOverrideJpy !== undefined && entry.feeOverrideJpy !== ""
+      ? Math.max(0, Math.round(Number(entry.feeOverrideJpy)))
+      : Math.floor((gross * feeRatePercent) / 100);
+  const payoutFee = Math.max(0, Math.round(Number(entry.payoutFeeJpy || 0)));
+  const net = gross - fee - payoutFee;
+
+  return {
+    id: `MANUAL-${platform}-${yearMonth || "NA"}`,
+    platform,
+    date,
+    currency: "JPY",
+    grossOriginal: gross,
+    feeOriginal: fee,
+    payoutFeeOriginal: payoutFee,
+    netOriginal: net,
+    itemSummary: `${platform} 月次手入力(${yearMonth || "年月未指定"})`,
+    note: `手数料率${feeRatePercent}% / 振込手数料¥${payoutFee}`,
+    isRefund: false,
+  };
+}
+
+/**
+ * 汎用カスタム列マッパー（Skeb / FANBOX / DLsite / ココナラ / 仕様変更時でも完全対応）
+ */
+function parseCustomRows(headers, rows, mapping = {}) {
+  const platformName = String(mapping.platformName || "その他販路").trim() || "その他販路";
+  const defaultCurrency = String(mapping.defaultCurrency || "JPY").toUpperCase();
+  const warnings = [];
+  const records = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const date = normalizeDate(mapping.dateCol ? r[mapping.dateCol] : "");
+    const gross = parseNumber(mapping.grossCol ? r[mapping.grossCol] : 0);
+    const fee = Math.abs(parseNumber(mapping.feeCol ? r[mapping.feeCol] : 0));
+    const payoutFee = Math.abs(parseNumber(mapping.payoutFeeCol ? r[mapping.payoutFeeCol] : 0));
+    const net =
+      mapping.netCol && r[mapping.netCol] !== ""
+        ? parseNumber(r[mapping.netCol])
+        : gross - fee - payoutFee;
+    const currency =
+      mapping.currencyCol && r[mapping.currencyCol] && /^[A-Za-z]{3}$/.test(r[mapping.currencyCol])
+        ? r[mapping.currencyCol].toUpperCase()
+        : defaultCurrency;
+    const itemSummary =
+      (mapping.itemCol && r[mapping.itemCol]) || `${platformName}売上`;
+
+    records.push({
+      id: `CUSTOM-${i + 1}`,
+      platform: platformName,
+      date,
+      currency,
+      grossOriginal: gross,
+      feeOriginal: fee,
+      payoutFeeOriginal: payoutFee,
+      netOriginal: net,
+      itemSummary,
+      note: "カスタムマッピング",
+      isRefund: gross < 0 || net < 0,
+    });
+  }
+
+  return { records, warnings };
+}
+
+/**
+ * 外貨レコードに TTM / 固定為替レートを適用し、円換算済みレコードへ変換
+ */
+function applyFxConversion(records, fxConfig = {}) {
+  const roundingMode = fxConfig.roundingMode || "floor";
+  const warnings = [];
+  let missingRateCount = 0;
+
+  const converted = records.map((rec) => {
+    const { rate, source } = lookupExchangeRate(rec.date, rec.currency, fxConfig);
+    if (rate === null) {
+      missingRateCount += 1;
+      return {
+        ...rec,
+        fxRate: null,
+        fxSource: source,
+        grossJpy: 0,
+        feeJpy: 0,
+        payoutFeeJpy: 0,
+        netJpy: 0,
+      };
+    }
+
+    const grossJpy = roundAmount(rec.grossOriginal * rate, roundingMode);
+    const feeJpy = roundAmount(rec.feeOriginal * rate, roundingMode);
+    const payoutFeeJpy = roundAmount(rec.payoutFeeOriginal * rate, roundingMode);
+    const netJpy = grossJpy - feeJpy - payoutFeeJpy;
+
+    return {
+      ...rec,
+      fxRate: rate,
+      fxSource: source,
+      grossJpy,
+      feeJpy,
+      payoutFeeJpy,
+      netJpy,
+    };
+  });
+
+  if (missingRateCount > 0) {
+    warnings.push(
+      `為替レートが未設定の外貨行が ${missingRateCount} 件あります。TTMレートCSVを読み込むか、固定レートを設定してください。`
+    );
+  }
+
+  return { records: converted, warnings };
+}
+
+/**
+ * 販路別・月別集計サマリー（まとめ仕訳出力およびダッシュボード表示用）
+ */
+function aggregateMonthlyByPlatform(convertedRecords) {
+  const map = new Map();
+  for (const r of convertedRecords) {
+    const ym = /^\d{4}\/\d{2}/.test(r.date) ? r.date.slice(0, 7) : "日付不明";
+    const key = `${ym}__${r.platform}`;
+    if (!map.has(key)) {
+      const [y, m] = ym.includes("/") ? ym.split("/").map(Number) : [0, 0];
+      const monthEndDate =
+        y > 0 && m > 0
+          ? `${y}/${String(m).padStart(2, "0")}/${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`
+          : r.date;
+      map.set(key, {
+        yearMonth: ym,
+        monthEndDate,
+        platform: r.platform,
+        count: 0,
+        grossJpy: 0,
+        feeJpy: 0,
+        payoutFeeJpy: 0,
+        netJpy: 0,
+      });
+    }
+    const agg = map.get(key);
+    agg.count += 1;
+    agg.grossJpy += r.grossJpy;
+    agg.feeJpy += r.feeJpy;
+    agg.payoutFeeJpy += r.payoutFeeJpy;
+    agg.netJpy += r.netJpy;
+  }
+
+  return Array.from(map.values()).sort((a, b) =>
+    `${a.yearMonth}_${a.platform}`.localeCompare(`${b.yearMonth}_${b.platform}`)
+  );
+}
+
+// ============================================================================
+// 5. Accounting Software Exporters (freee / MoneyForward 27-col / Yayoi 25-col)
+// ============================================================================
+
+const DEFAULT_ACCOUNTING_PRESET = Object.freeze({
+  salesAccount: "売上高",
+  receivableAccount: "売掛金",
+  feeAccount: "支払手数料",
+  salesTaxCategory: "課税売上10%", // 免税事業者の場合はUIで「対象外」等へ変更可能
+  feeTaxCategory: "課対仕入10%",
+  yayoiSalesTaxCategory: "課税売上込10%",
+  yayoiFeeTaxCategory: "課対仕入込10%",
+  yayoiOutOfScopeTax: "対象外",
+  mode: "monthly", // "monthly" (月別・販路別まとめ仕訳) | "detail" (取引ごと)
+});
+
+function buildJournalEntries(convertedRecords, preset = {}) {
+  const cfg = { ...DEFAULT_ACCOUNTING_PRESET, ...preset };
+  const entries = [];
+
+  const sourceList =
+    cfg.mode === "detail"
+      ? convertedRecords.map((r) => ({
+          date: r.date,
+          platform: r.platform,
+          grossJpy: r.grossJpy,
+          feeJpy: r.feeJpy + r.payoutFeeJpy,
+          label: `${r.platform} ${r.itemSummary}${r.currency !== "JPY" ? ` (${r.currency} ${r.grossOriginal} @${r.fxRate})` : ""}`,
+        }))
+      : aggregateMonthlyByPlatform(convertedRecords).map((a) => ({
+          date: a.monthEndDate,
+          platform: a.platform,
+          grossJpy: a.grossJpy,
+          feeJpy: a.feeJpy + a.payoutFeeJpy,
+          label: `${a.platform} ${a.yearMonth}分(${a.count}件)`,
+        }));
+
+  let txNo = 1;
+  for (const row of sourceList) {
+    if (row.grossJpy > 0) {
+      entries.push({
+        txNo: txNo++,
+        date: row.date,
+        kind: "収入",
+        partner: row.platform,
+        debitAccount: cfg.receivableAccount,
+        debitSub: row.platform,
+        debitTax: cfg.yayoiOutOfScopeTax,
+        creditAccount: cfg.salesAccount,
+        creditSub: row.platform,
+        creditTax: cfg.salesTaxCategory,
+        yayoiDebitTax: cfg.yayoiOutOfScopeTax,
+        yayoiCreditTax: cfg.yayoiSalesTaxCategory,
+        amount: row.grossJpy,
+        summary: `${row.label} 売上`,
+      });
+    } else if (row.grossJpy < 0) {
+      // 返金・売上値引
+      entries.push({
+        txNo: txNo++,
+        date: row.date,
+        kind: "支出",
+        partner: row.platform,
+        debitAccount: cfg.salesAccount,
+        debitSub: row.platform,
+        debitTax: cfg.salesTaxCategory,
+        creditAccount: cfg.receivableAccount,
+        creditSub: row.platform,
+        creditTax: cfg.yayoiOutOfScopeTax,
+        yayoiDebitTax: cfg.yayoiSalesTaxCategory,
+        yayoiCreditTax: cfg.yayoiOutOfScopeTax,
+        amount: Math.abs(row.grossJpy),
+        summary: `${row.label} 返金/取消`,
+      });
+    }
+
+    if (row.feeJpy > 0) {
+      entries.push({
+        txNo: txNo++,
+        date: row.date,
+        kind: "支出",
+        partner: row.platform,
+        debitAccount: cfg.feeAccount,
+        debitSub: row.platform,
+        debitTax: cfg.feeTaxCategory,
+        creditAccount: cfg.receivableAccount,
+        creditSub: row.platform,
+        creditTax: cfg.yayoiOutOfScopeTax,
+        yayoiDebitTax: cfg.yayoiFeeTaxCategory,
+        yayoiCreditTax: cfg.yayoiOutOfScopeTax,
+        amount: row.feeJpy,
+        summary: `${row.label} 手数料`,
+      });
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * freee 会計「エクセルインポート（取引）」形式 CSV（UTF-8 BOM付）
+ */
+function exportFreeeCsv(convertedRecords, preset = {}) {
+  const entries = buildJournalEntries(convertedRecords, preset);
+  const header = [
+    "収支区分",
+    "発生日",
+    "決済期日",
+    "取引先",
+    "勘定科目",
+    "税区分",
+    "金額",
+    "備考",
+    "メモタグ",
+  ];
+  const rows = [header];
+  for (const e of entries) {
+    const account = e.kind === "収入" ? e.creditAccount : e.debitAccount;
+    const tax = e.kind === "収入" ? e.creditTax : e.debitTax;
+    rows.push([
+      e.kind,
+      e.date,
+      "", // 決済期日（未決済/売掛管理したい場合は利用者が任意追記）
+      e.partner,
+      account,
+      tax,
+      String(e.amount),
+      e.summary,
+      e.partner,
+    ]);
+  }
+  return "\uFEFF" + toCsvString(rows);
+}
+
+/**
+ * マネーフォワード クラウド会計・確定申告 仕訳帳インポート形式（公式27列・UTF-8 BOM付）
+ */
+function exportMoneyForwardCsv(convertedRecords, preset = {}) {
+  const entries = buildJournalEntries(convertedRecords, preset);
+  const header = [
+    "取引No",
+    "取引日",
+    "借方勘定科目",
+    "借方補助科目",
+    "借方部門",
+    "借方取引先",
+    "借方税区分",
+    "借方インボイス",
+    "借方金額(円)",
+    "借方税額",
+    "貸方勘定科目",
+    "貸方補助科目",
+    "貸方部門",
+    "貸方取引先",
+    "貸方税区分",
+    "貸方インボイス",
+    "貸方金額(円)",
+    "貸方税額",
+    "摘要",
+    "タグ",
+    "MF仕訳タイプ",
+    "仕訳メモ",
+    "決算整理仕訳",
+    "作成日時",
+    "作成者",
+    "最終更新日時",
+    "最終更新者",
+  ];
+  const rows = [header];
+  for (const e of entries) {
+    rows.push([
+      String(e.txNo),
+      e.date,
+      e.debitAccount,
+      e.debitSub,
+      "",
+      e.partner,
+      e.debitTax,
+      "",
+      String(e.amount),
+      "",
+      e.creditAccount,
+      e.creditSub,
+      "",
+      e.partner,
+      e.creditTax,
+      "",
+      String(e.amount),
+      "",
+      e.summary.slice(0, 200),
+      e.partner,
+      "インポート",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+    ]);
+  }
+  return "\uFEFF" + toCsvString(rows);
+}
+
+/**
+ * 弥生会計 / やよいの青色申告 インポート形式（公式25列・ヘッダーなし・識別フラグ 2000）
+ * テキスト（UTF-8）と Shift-JIS (CP932) バイト列の両方を返す
+ */
+function exportYayoiCsv(convertedRecords, preset = {}) {
+  const entries = buildJournalEntries(convertedRecords, preset);
+  const rows = [];
+  for (const e of entries) {
+    // 弥生公式25項目（A列〜Y列）
+    rows.push([
+      "2000", // 1(A): 識別フラグ（通常仕訳=2000）
+      "", // 2(B): 伝票No.
+      "", // 3(C): 決算
+      e.date, // 4(D): 取引日付 (YYYY/MM/DD)
+      e.debitAccount, // 5(E): 借方勘定科目
+      e.debitSub, // 6(F): 借方補助科目
+      "", // 7(G): 借方部門
+      e.yayoiDebitTax, // 8(H): 借方税区分
+      String(e.amount), // 9(I): 借方金額
+      "", // 10(J): 借方税金額
+      e.creditAccount, // 11(K): 貸方勘定科目
+      e.creditSub, // 12(L): 貸方補助科目
+      "", // 13(M): 貸方部門
+      e.yayoiCreditTax, // 14(N): 貸方税区分
+      String(e.amount), // 15(O): 貸方金額
+      "", // 16(P): 貸方税金額
+      e.summary.slice(0, 30), // 17(Q): 摘要（30文字配慮）
+      "", // 18(R): 番号
+      "", // 19(S): 期日
+      "0", // 20(T): タイプ（0=仕訳）
+      "", // 21(U): 生成元
+      e.summary.slice(0, 120), // 22(V): 仕訳メモ
+      "0", // 23(W): 付箋1
+      "0", // 24(X): 付箋2
+      "no", // 25(Y): 調整
+    ]);
+  }
+  const text = rows.length > 0 ? toCsvString(rows) : "";
+  const sjisBytes = encodeShiftJis(text);
+  return { text, sjisBytes, rowCount: rows.length };
+}
+
+/**
+ * 汎用統合明細CSV（Excel確認・税理士提出用 / UTF-8 BOM付）
+ */
+function exportUnifiedDetailCsv(convertedRecords) {
+  const header = [
+    "取引ID",
+    "販路",
+    "取引日",
+    "通貨",
+    "売上総額(元通貨)",
+    "手数料(元通貨)",
+    "出金/振込手数料(元通貨)",
+    "受取額(元通貨)",
+    "適用レート",
+    "レート根拠",
+    "売上総額(円)",
+    "手数料合計(円)",
+    "差引受取額(円)",
+    "商品名/内容",
+    "備考",
+  ];
+  const rows = [header];
+  for (const r of convertedRecords) {
+    rows.push([
+      r.id,
+      r.platform,
+      r.date,
+      r.currency,
+      String(r.grossOriginal),
+      String(r.feeOriginal),
+      String(r.payoutFeeOriginal),
+      String(r.netOriginal),
+      r.fxRate !== null ? String(r.fxRate) : "",
+      r.fxSource || "",
+      String(r.grossJpy),
+      String(r.feeJpy + r.payoutFeeJpy),
+      String(r.netJpy),
+      r.itemSummary,
+      r.note || "",
+    ]);
+  }
+  return "\uFEFF" + toCsvString(rows);
+}
+
+
+  const IS_PRO = false;
+// Browser UI Controller for クリ帳CSV ローカル (bundled cleanly into single HTML without template escaping)
+
+  const state = {
+    files: [],
+    manualRecords: [],
+    ttmRates: {},
+    lastRecords: [],
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function fmtYen(n) {
+    return "¥" + Math.round(n || 0).toLocaleString("ja-JP");
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function downloadBlob(data, filename, mimeType) {
+    const blob = new Blob([data], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function getAccountingPreset() {
+    if (!IS_PRO) return { ...DEFAULT_ACCOUNTING_PRESET };
+    return {
+      mode: $("optMode").value,
+      salesAccount: $("optSalesAcc").value.trim() || "売上高",
+      receivableAccount: $("optRecAcc").value.trim() || "売掛金",
+      feeAccount: $("optFeeAcc").value.trim() || "支払手数料",
+      salesTaxCategory: $("optSalesTax").value.trim() || "課税売上10%",
+      feeTaxCategory: $("optFeeTax").value.trim() || "課対仕入10%",
+      yayoiSalesTaxCategory: $("optYayoiSalesTax").value.trim() || "課税売上込10%",
+      yayoiFeeTaxCategory: "課対仕入込10%",
+      yayoiOutOfScopeTax: "対象外",
+    };
+  }
+
+  function getFxConfig() {
+    if (!IS_PRO) {
+      return {
+        ttmRates: {},
+        fixedRates: { USD: 150, EUR: 162, GBP: 190 },
+        roundingMode: "floor",
+      };
+    }
+    return {
+      ttmRates: state.ttmRates,
+      fixedRates: {
+        USD: Number($("optUsdRate").value) || 150,
+        EUR: Number($("optEurRate").value) || 162,
+        GBP: Number($("optGbpRate").value) || 190,
+      },
+      roundingMode: $("optRounding").value,
+    };
+  }
+
+  function renderFileList() {
+    const box = $("fileList");
+    box.innerHTML = "";
+    for (const f of state.files) {
+      const chip = document.createElement("div");
+      chip.className = "file-chip";
+      const left = document.createElement("div");
+      left.innerHTML =
+        "<strong>" +
+        escapeHtml(f.name) +
+        "</strong> " +
+        '<span class="pill">' +
+        escapeHtml(f.selectedPlatform.toUpperCase()) +
+        "</span> " +
+        '<span style="color:var(--muted);">(' +
+        f.rows.length +
+        "行 / " +
+        f.encoding +
+        ")</span>";
+      const right = document.createElement("div");
+      if (IS_PRO) {
+        const sel = document.createElement("select");
+        ["booth", "coconala", "gumroad", "patreon", "note", "custom"].forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent =
+            p === "custom" ? "カスタム列割当" : p === "coconala" ? "ココナラ" : p.toUpperCase();
+          if (f.selectedPlatform === p) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => {
+          f.selectedPlatform = sel.value;
+          recompute();
+        });
+        right.appendChild(sel);
+      }
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "削除";
+      del.style.marginLeft = "6px";
+      del.addEventListener("click", () => {
+        state.files = state.files.filter((x) => x.id !== f.id);
+        recompute();
+      });
+      right.appendChild(del);
+      chip.appendChild(left);
+      chip.appendChild(right);
+      box.appendChild(chip);
+    }
+    renderCustomMappers();
+  }
+
+  function renderCustomMappers() {
+    if (!IS_PRO) return;
+    const customFiles = state.files.filter((f) => f.selectedPlatform === "custom");
+    const card = $("customMapperCard");
+    const body = $("customMapperBody");
+    if (customFiles.length === 0) {
+      card.classList.add("hidden");
+      body.innerHTML = "";
+      return;
+    }
+    card.classList.remove("hidden");
+    body.innerHTML = "";
+    for (const f of customFiles) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText =
+        "border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px;";
+      const h = document.createElement("div");
+      h.style.cssText = "font-weight:700; margin-bottom:8px; font-size:0.88rem;";
+      h.textContent = "ファイル: " + f.name;
+      wrap.appendChild(h);
+
+      const grid = document.createElement("div");
+      grid.className = "field-grid";
+
+      const fields = [
+        ["platformName", "販路名（自由入力）", "text"],
+        ["defaultCurrency", "既定通貨（JPY/USD等）", "text"],
+        ["dateCol", "日付列", "select"],
+        ["grossCol", "売上総額列", "select"],
+        ["feeCol", "手数料列", "select"],
+        ["payoutFeeCol", "振込手数料列（任意）", "select"],
+        ["itemCol", "商品名/摘要列（任意）", "select"],
+      ];
+      for (const [key, labelText, kind] of fields) {
+        const lbl = document.createElement("label");
+        lbl.className = "field";
+        lbl.textContent = labelText;
+        if (kind === "text") {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = f.customMapping[key] || (key === "defaultCurrency" ? "JPY" : "その他販路");
+          inp.addEventListener("input", () => {
+            f.customMapping[key] = inp.value;
+            recompute();
+          });
+          lbl.appendChild(inp);
+        } else {
+          const sel = document.createElement("select");
+          const empty = document.createElement("option");
+          empty.value = "";
+          empty.textContent = "（指定なし）";
+          sel.appendChild(empty);
+          for (const col of f.headers) {
+            const opt = document.createElement("option");
+            opt.value = col;
+            opt.textContent = col;
+            if (f.customMapping[key] === col) opt.selected = true;
+            sel.appendChild(opt);
+          }
+          sel.addEventListener("change", () => {
+            f.customMapping[key] = sel.value;
+            recompute();
+          });
+          lbl.appendChild(sel);
+        }
+        grid.appendChild(lbl);
+      }
+      wrap.appendChild(grid);
+      body.appendChild(wrap);
+    }
+  }
+
+  function recompute() {
+    renderFileList();
+    const allRaw = [];
+    const warnings = [];
+    const boothDateBasis = $("optBoothDate").value;
+
+    for (const f of state.files) {
+      if (!IS_PRO && f.selectedPlatform !== "booth") {
+        warnings.push(
+          "無料体験版（Lite）はBOOTH CSV専用です。「" +
+            f.name +
+            "」は変換をスキップしました（フル版Proで全販路対応）。"
+        );
+        continue;
+      }
+      let res;
+      if (f.selectedPlatform === "booth") {
+        res = parseBoothRows(f.headers, f.rows, { boothDateBasis });
+      } else if (f.selectedPlatform === "coconala") {
+        const coconalaFeeMode = IS_PRO && $("optCoconalaFee") ? $("optCoconalaFee").value : "net_after_22pct";
+        res = parseCoconalaRows(f.headers, f.rows, { coconalaFeeMode });
+      } else if (f.selectedPlatform === "gumroad") {
+        res = parseGumroadRows(f.headers, f.rows, { convertUtcToJst: true });
+      } else if (f.selectedPlatform === "patreon") {
+        res = parsePatreonRows(f.headers, f.rows);
+      } else if (f.selectedPlatform === "note") {
+        res = parseNoteRows(f.headers, f.rows);
+      } else {
+        res = parseCustomRows(f.headers, f.rows, f.customMapping);
+      }
+      allRaw.push(...res.records);
+      warnings.push(...res.warnings);
+    }
+
+    if (IS_PRO && state.manualRecords.length > 0) {
+      allRaw.push(...state.manualRecords);
+    }
+    renderManualList();
+
+    const fxRes = applyFxConversion(allRaw, getFxConfig());
+    state.lastRecords = fxRes.records;
+    warnings.push(...fxRes.warnings);
+
+    const alertBox = $("alerts");
+    alertBox.innerHTML = "";
+    if (state.lastRecords.length > 0 && warnings.length === 0) {
+      const ok = document.createElement("div");
+      ok.className = "alert ok";
+      ok.textContent = "異常なし：すべてのデータを正常に正規化・検算しました。";
+      alertBox.appendChild(ok);
+    }
+    for (const w of warnings) {
+      const div = document.createElement("div");
+      div.className = "alert";
+      div.textContent = "注意: " + w;
+      alertBox.appendChild(div);
+    }
+
+    let totalGross = 0;
+    let totalFee = 0;
+    let totalNet = 0;
+    for (const r of state.lastRecords) {
+      totalGross += r.grossJpy;
+      totalFee += r.feeJpy + r.payoutFeeJpy;
+      totalNet += r.netJpy;
+    }
+    $("kpiCount").textContent = state.lastRecords.length.toLocaleString("ja-JP") + " 件";
+    $("kpiGross").textContent = fmtYen(totalGross);
+    $("kpiFee").textContent = fmtYen(totalFee);
+    $("kpiNet").textContent = fmtYen(totalNet);
+
+    const hasData = state.lastRecords.length > 0;
+    $("btnExportUnified").disabled = !hasData;
+    if (IS_PRO) {
+      $("btnExportFreee").disabled = !hasData;
+      $("btnExportMF").disabled = !hasData;
+      $("btnExportYayoi").disabled = !hasData;
+    }
+
+    const summary = aggregateMonthlyByPlatform(state.lastRecords);
+    const sBody = $("summaryTbody");
+    if (summary.length === 0) {
+      sBody.innerHTML =
+        '<tr><td colspan="6" style="text-align:center; color:var(--muted);">データなし</td></tr>';
+    } else {
+      sBody.innerHTML = summary
+        .map(
+          (a) =>
+            "<tr>" +
+            "<td>" +
+            escapeHtml(a.yearMonth) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(a.platform) +
+            "</td>" +
+            '<td class="num">' +
+            a.count +
+            "</td>" +
+            '<td class="num">' +
+            fmtYen(a.grossJpy) +
+            "</td>" +
+            '<td class="num">' +
+            fmtYen(a.feeJpy + a.payoutFeeJpy) +
+            "</td>" +
+            '<td class="num"><strong>' +
+            fmtYen(a.netJpy) +
+            "</strong></td>" +
+            "</tr>"
+        )
+        .join("");
+    }
+
+    const dBody = $("detailTbody");
+    if (state.lastRecords.length === 0) {
+      dBody.innerHTML =
+        '<tr><td colspan="10" style="text-align:center; color:var(--muted);">データなし</td></tr>';
+    } else {
+      dBody.innerHTML = state.lastRecords
+        .slice(0, 50)
+        .map(
+          (r) =>
+            "<tr>" +
+            "<td>" +
+            escapeHtml(r.date) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(r.platform) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(r.id) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(r.currency) +
+            "</td>" +
+            '<td class="num">' +
+            r.grossOriginal.toLocaleString("en-US") +
+            "</td>" +
+            '<td class="num">' +
+            (r.fxRate !== null ? r.fxRate : "-") +
+            "</td>" +
+            '<td class="num">' +
+            fmtYen(r.grossJpy) +
+            "</td>" +
+            '<td class="num">' +
+            fmtYen(r.feeJpy + r.payoutFeeJpy) +
+            "</td>" +
+            '<td class="num">' +
+            fmtYen(r.netJpy) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(r.itemSummary + (r.note ? " / " + r.note : "")) +
+            "</td>" +
+            "</tr>"
+        )
+        .join("");
+    }
+  }
+
+  async function addFiles(fileList) {
+    for (const file of fileList) {
+      const buf = await file.arrayBuffer();
+      const { text, encoding } = decodeCsvBytes(buf);
+      const { headers, rows } = parseCsvText(text);
+      const detected = detectPlatform(headers);
+      state.files.push({
+        id: String(Date.now() + Math.random()),
+        name: file.name,
+        encoding,
+        headers,
+        rows,
+        detectedPlatform: detected,
+        selectedPlatform: detected,
+        customMapping: {
+          platformName: file.name.replace(/\.csv$/i, ""),
+          defaultCurrency: "JPY",
+          dateCol: headers[0] || "",
+          grossCol: headers[1] || "",
+          feeCol: headers[2] || "",
+          payoutFeeCol: "",
+          itemCol: "",
+        },
+      });
+    }
+    recompute();
+  }
+
+  function loadSampleData() {
+    state.files = [];
+    const boothSample = [
+      "注文番号,商品ID,商品名,バリエーション名,単価,数量,BOOST,小計,送料,サービス利用料,受取金額,注文日時,支払い日時",
+      "10001,A1,同人デジタル素材集Vol.1,通常版,1500,1,500,1500,0,126,2674,2026/01/10 12:00,2026/01/10 12:05",
+      "10001,A2,追加ブラシセット,標準,800,1,,800,,,,,",
+      "10002,A1,同人デジタル素材集Vol.1,豪華版,2500,1,0,2500,0,150,2350,2026/02/03 19:20,2026/02/03 19:22",
+    ].join("\n");
+
+    const samples = [{ name: "sample_booth_sales.csv", text: boothSample }];
+
+    if (IS_PRO) {
+      const gumroadSample = [
+        "Purchase ID,Created At,Item Name,Currency,Price ($),Gumroad Fee ($),Net Total ($),Refunded",
+        "GR-9001,2026-01-15T18:00:00Z,Creator Brush Pack EN,USD,29.00,3.40,25.60,false",
+        "GR-9002,2026-02-12T10:30:00Z,Creator Brush Pack EN,USD,39.00,4.40,34.60,false",
+      ].join("\n");
+      const noteSample = [
+        "年月,売上,手数料,振込手数料",
+        "2026-01,18000,2700,0",
+        "2026-02,24000,3600,270",
+      ].join("\n");
+      samples.push({ name: "sample_gumroad_sales.csv", text: gumroadSample });
+      samples.push({ name: "sample_note_monthly.csv", text: noteSample });
+    }
+
+    for (const s of samples) {
+      const { headers, rows } = parseCsvText(s.text);
+      const detected = detectPlatform(headers);
+      state.files.push({
+        id: String(Date.now() + Math.random()),
+        name: s.name,
+        encoding: "utf-8",
+        headers,
+        rows,
+        detectedPlatform: detected,
+        selectedPlatform: detected,
+        customMapping: { platformName: "Sample", defaultCurrency: "JPY" },
+      });
+    }
+    recompute();
+  }
+
+  const dropzone = $("dropzone");
+  const fileInput = $("fileInput");
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files.length > 0) {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    }
+  });
+
+  $("btnSample").addEventListener("click", loadSampleData);
+  $("btnClear").addEventListener("click", () => {
+    state.files = [];
+    recompute();
+  });
+  $("optBoothDate").addEventListener("change", recompute);
+
+  function renderManualList() {
+    if (!IS_PRO || !$("manualList")) return;
+    const box = $("manualList");
+    box.innerHTML = "";
+    for (const m of state.manualRecords) {
+      const chip = document.createElement("div");
+      chip.className = "file-chip";
+      const left = document.createElement("div");
+      left.innerHTML =
+        "<strong>" + escapeHtml(m.platform) + "</strong> " +
+        '<span class="pill">' + escapeHtml(m.date.slice(0, 7)) + "</span> " +
+        "総額 " + fmtYen(m.grossOriginal) + " / 手数料 " + fmtYen(m.feeOriginal + m.payoutFeeOriginal);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "削除";
+      del.addEventListener("click", () => {
+        state.manualRecords = state.manualRecords.filter((x) => x.id !== m.id);
+        recompute();
+      });
+      chip.appendChild(left);
+      chip.appendChild(del);
+      box.appendChild(chip);
+    }
+  }
+
+  if (IS_PRO) {
+    ["optMode", "optCoconalaFee", "optRounding", "optUsdRate", "optEurRate", "optGbpRate"].forEach((id) => {
+      if ($(id)) $(id).addEventListener("change", recompute);
+    });
+    if ($("btnAddManual")) {
+      $("btnAddManual").addEventListener("click", () => {
+        const rec = buildManualMonthlyRecord({
+          platform: $("manPlatform").value,
+          yearMonth: $("manYearMonth").value,
+          grossJpy: Number($("manGross").value),
+          feeRatePercent: Number($("manFeeRate").value),
+          payoutFeeJpy: Number($("manPayoutFee").value),
+        });
+        rec.id = rec.id + "-" + Date.now();
+        state.manualRecords.push(rec);
+        recompute();
+      });
+    }
+    if ($("btnClearManual")) {
+      $("btnClearManual").addEventListener("click", () => {
+        state.manualRecords = [];
+        recompute();
+      });
+    }
+    $("ttmInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const { text } = decodeCsvBytes(await f.arrayBuffer());
+      state.ttmRates = parseTtmRateCsv(text);
+      const curs = Object.keys(state.ttmRates);
+      $("ttmStatus").textContent =
+        curs.length > 0
+          ? "読込済: " + curs.map((c) => c + "(" + state.ttmRates[c].size + "日分)").join(", ")
+          : "有効なレート列が見つかりませんでした（Date,USD 等を確認してください）";
+      recompute();
+    });
+  }
+
+  const stamp = () => new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  $("btnExportUnified").addEventListener("click", () => {
+    downloadBlob(
+      exportUnifiedDetailCsv(state.lastRecords),
+      "kuricho_unified_" + stamp() + ".csv",
+      "text/csv;charset=utf-8"
+    );
+  });
+
+  if (IS_PRO) {
+    $("btnExportFreee").addEventListener("click", () => {
+      downloadBlob(
+        exportFreeeCsv(state.lastRecords, getAccountingPreset()),
+        "kuricho_freee_" + stamp() + ".csv",
+        "text/csv;charset=utf-8"
+      );
+    });
+    $("btnExportMF").addEventListener("click", () => {
+      downloadBlob(
+        exportMoneyForwardCsv(state.lastRecords, getAccountingPreset()),
+        "kuricho_moneyforward_" + stamp() + ".csv",
+        "text/csv;charset=utf-8"
+      );
+    });
+    $("btnExportYayoi").addEventListener("click", () => {
+      const { sjisBytes } = exportYayoiCsv(state.lastRecords, getAccountingPreset());
+      downloadBlob(
+        sjisBytes,
+        "kuricho_yayoi_sjis_" + stamp() + ".csv",
+        "text/csv;charset=shift_jis"
+      );
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
