@@ -182,6 +182,13 @@
     color: #475569;
   }
   .hidden { display: none !important; }
+
+  .demo-banner { background: #ecfdf5; border: 1px solid #34d399; color: #065f46; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .demo-banner a { color: #065f46; font-weight: 800; }
+  .demo-footer { margin-top: 16px; padding: 12px 14px; text-align: center; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+  .demo-footer a { color: #1d4ed8; font-weight: 700; text-decoration: none; }
+  .demo-footer a:hover { text-decoration: underline; }
+
 </style>
 </head>
 <body>
@@ -199,6 +206,14 @@
 </header>
 
 <main>
+  <div class="demo-banner">
+    <span><strong>1クリック無料ブラウザ体験版（Lite）：</strong>「サンプルデータでお試し」を押すか、BOOTH売上CSVをドロップして今すぐ検証できます（外部送信ゼロ：<code>default-src 'none'</code>）。</span>
+    <span style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+      <a href="https://github.com/mscsupport2026-lab/kuricho-csv-demo" target="_blank" rel="noopener noreferrer">GitHub リポジトリ</a>
+      <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer">無料HTML版 Lite (¥0)</a>
+      <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer">フル版 Pro (¥3,480) →</a>
+    </span>
+  </div>
   <div class="grid grid-2">
     <section class="card">
       <h2>
@@ -297,16 +312,22 @@
   </section>
 
   <section class="upsell-box">
-    <h3>複数販路・海外ドル建て・会計ソフト3社出力が必要な方へ（フル版 Pro ¥3,480 買い切り）</h3>
+    <h3>複数販路・ココナラ・FANBOX・外貨TTM・会計3社出力が必要な方へ（フル版 Pro v1.1 ¥3,480 買い切り）</h3>
     <p style="margin:0 0 12px; font-size:0.86rem;">
-      有料フル版（月額0円・買い切り）では、<strong>BOOTH / Gumroad / Patreon / note ＋ 汎用カスタム列マッパー（Skeb・FANBOX・DLsite等）</strong>の一括統合、
-      <strong>日付別TTM外貨円換算</strong>、および <strong>freee / マネーフォワード公式27列 / 弥生会計公式25列（純Shift-JIS自動出力）</strong> に対応しています。
+      有料フル版（月額0円・買い切り）では、<strong>BOOTH / ココナラ公式9列(22%手数料) / pixivFANBOX月次合算 / Gumroad / Patreon / note ＋ 汎用カスタム列マッパー</strong>の一括統合、
+      <strong>日付別TTM外貨円換算</strong>、および <strong>freee / マネーフォワード公式27列 / 弥生会計公式25列（純Shift-JIS・ヘッダーなし自動出力）</strong> に対応しています。
       売上データは一切外部サーバーへ送信されない完全ローカル実行です。
     </p>
     <div class="btn-row" style="margin-top:0;">
       <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH でフル版 Pro（¥3,480）を見る →</a>
       <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#fff; color:#1e3a8a; border:1px solid #93c5fd; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">オフラインHTML版 Lite（¥0）をダウンロード</a>
       <a href="https://note.com/hiroshima1989/n/nfd3756c4473b" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#fff; color:#0f766e; border:1px solid #99f6e4; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH売上CSVの3つの罠（解説note）</a>
+    </div>
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid #bfdbfe; font-size:0.78rem; color:#334155;">
+      MG Ventures 無料オフライン体験デモ：
+      <a href="https://mscsupport2026-lab.github.io/meisai-csv-demo/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:700; margin-right:12px; text-decoration:none;">明細ローカルCSV（銀行・カードPDF）</a>
+      <a href="https://mscsupport2026-lab.github.io/sabun-local-demo/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:700; margin-right:12px; text-decoration:none;">差分ローカル（契約書docx↔PDF比較）</a>
+      <a href="https://mscsupport2026-lab.github.io/" target="_blank" rel="noopener noreferrer" style="color:#0f766e; font-weight:700; text-decoration:none;">無料ローカルツール館（全5ツール）</a>
     </div>
   </section>
 
@@ -315,6 +336,15 @@
     1. <strong>データ外部送信ゼロ</strong>：本HTMLは Content-Security-Policy により外部へのネットワーク通信を遮断しています。読み込んだ売上CSVや金額情報がインターネットへ送信されることはありません。<br>
     2. <strong>税理士法に関する免責</strong>：本ツールは各プラットフォームからダウンロードした売上CSVのデータ整形・集計・フォーマット変換を補助するツールであり、個別の税務相談・税務判断・確定申告の作成代行を行うものではありません。勘定科目・税区分（課税/免税）・計上基準・為替換算ルールの妥当性は、必ず利用者ご自身または税理士・所轄税務署にご確認ください。
   </div>
+  <footer class="demo-footer">
+    <a href="https://github.com/mscsupport2026-lab/kuricho-csv-demo" target="_blank" rel="noopener noreferrer">GitHub リポジトリ＆比較表</a>
+    <span>·</span>
+    <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer">無料HTML版 Lite (¥0)</a>
+    <span>·</span>
+    <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer">クリ帳CSV ローカル Pro (¥3,480)</a>
+    <span>·</span>
+    <a href="https://mscsupport2026-lab.github.io/" target="_blank" rel="noopener noreferrer">MG Ventures 無料ローカルツール館</a>
+  </footer>
 </main>
 
 <script>
