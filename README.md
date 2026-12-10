@@ -13,3 +13,6 @@
 | 入手先 | このデモページ | [BOOTH Pro版](https://mg-ventures.booth.pm/items/9233977)（[無料Lite版](https://mg-ventures.booth.pm/items/9233823)） |
 
 ![クリ帳CSV ローカル Pro 実画面](assets/screenshot_kuricho_csv_jp.png)
+
+
+- 💴 **Free 3-Year Accounting Cost Watch (JP / Dec 2026 Verified):** https://mscsupport2026-lab.github.io/accounting-cost-watch/
