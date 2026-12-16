@@ -1,5 +1,9 @@
 # クリ帳CSV ローカル v1.1 — クリエイター売上CSV 完全オフライン変換（freee / マネーフォワード27列 / 弥生25列 Shift-JIS）
 
+![クリ帳CSV ローカル Pro 6秒デモ](https://raw.githubusercontent.com/mscsupport2026-lab/kuricho-csv-demo/main/assets/demo_kuricho_csv_jp.gif)
+
+> **▶ まずは無料でお試し（外部通信ゼロ）**：[1クリックWebデモ](https://mscsupport2026-lab.github.io/kuricho-csv-demo/) ／ [BOOTH 上段「¥0 無料お試し版 Lite」（Pro 先着20名 ¥1,480）](https://mg-ventures.booth.pm/items/9233977)
+
 **BOOTH・ココナラ・FANBOX・Gumroad・Patreon・note の売上 CSV をクラウドへ一切アップロードせず一括統合し、会計 3 社インポート用 CSV へ瞬時に変換。買い切り・月額 0 円。**
 
 - 🚀 **[今すぐ試す：1クリック無料デモ（登録不要・BOOTH売上CSV変換）](https://mscsupport2026-lab.github.io/kuricho-csv-demo/)**
