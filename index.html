@@ -183,11 +183,28 @@
   }
   .hidden { display: none !important; }
 
+    /* === A4 Print Optimization (MG Ventures Standard) === */
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+      html, body { background: #ffffff !important; color: #0f172a !important; font-size: 9pt !important; margin: 0 !important; padding: 0 !important; }
+      div, section, main, article { overflow: visible !important; max-height: none !important; }
+      .wrap, .container, main { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      button, .btn, .btn-primary, .btn-secondary, .drop-zone, .dropzone, .upload-zone, .tabs, .tab-bar, .filter-bar, .actions, .cta-box, .upsell, .promo-banner, .no-print, input[type="file"] { display: none !important; }
+      header, .hero { padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 6px !important; }
+      h1, h2, h3 { break-after: avoid !important; page-break-after: avoid !important; }
+      .card, .panel, .kpi, .stat, tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+      table { width: 100% !important; max-width: 100% !important; border-collapse: collapse !important; font-size: 8pt !important; }
+      thead { display: table-header-group !important; }
+      th, td { padding: 4px 5px !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
+    }
+
   .demo-banner { background: #ecfdf5; border: 1px solid #34d399; color: #065f46; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .demo-banner a { color: #065f46; font-weight: 800; }
   .demo-footer { margin-top: 16px; padding: 12px 14px; text-align: center; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
   .demo-footer a { color: #1d4ed8; font-weight: 700; text-decoration: none; }
   .demo-footer a:hover { text-decoration: underline; }
+  @media print { .demo-banner, .upsell-box, .demo-footer { display: none !important; } }
 
 </style>
 </head>
@@ -211,7 +228,7 @@
     <span style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
       <a href="https://github.com/mscsupport2026-lab/kuricho-csv-demo" target="_blank" rel="noopener noreferrer">GitHub リポジトリ</a>
       <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer">無料HTML版 Lite (¥0)</a>
-      <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer">フル版 Pro (先着20名 ¥1,480・通常¥3,480) →</a>
+      <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer">フル版 Pro (先着5名 ¥500〜・通常¥3,480) →</a>
     </span>
   </div>
   <div class="grid grid-2">
@@ -312,14 +329,14 @@
   </section>
 
   <section class="upsell-box">
-    <h3>複数販路・ココナラ・FANBOX・外貨TTM・会計3社出力が必要な方へ（通常¥3,480 → 確定申告先着20名 ¥1,480 買切）</h3>
+    <h3>複数販路・ココナラ・FANBOX・外貨TTM・会計3社出力が必要な方へ（先着5名モニター ¥500〜）</h3>
     <p style="margin:0 0 12px; font-size:0.86rem;">
-      有料フル版（月額0円・買い切り）では、<strong>BOOTH / ココナラ公式9列(22%手数料) / pixivFANBOX月次合算 / Gumroad / Patreon / note ＋ 汎用カスタム列マッパー</strong>の一括統合、
+      有料フル版（通常¥3,480 → <strong>先着5名モニター枠 ¥500</strong>／枠終了後は確定申告先着20名 <strong>¥1,480</strong>・買切・月額0円・<strong>購入後14日不具合無償修正付</strong>）では、<strong>BOOTH / ココナラ公式9列(22%手数料) / pixivFANBOX月次合算 / Gumroad / Patreon / note ＋ 汎用カスタム列マッパー</strong>の一括統合、
       <strong>日付別TTM外貨円換算</strong>、および <strong>freee / マネーフォワード公式27列 / 弥生会計公式25列（純Shift-JIS・ヘッダーなし自動出力）</strong> に対応しています。
       売上データは一切外部サーバーへ送信されない完全ローカル実行です。
     </p>
     <div class="btn-row" style="margin-top:0;">
-      <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH でフル版 Pro（先着20名 ¥1,480・通常¥3,480）を見る →</a>
+      <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH でフル版 Pro（先着5名 ¥500〜・通常¥3,480）を見る →</a>
       <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#fff; color:#1e3a8a; border:1px solid #93c5fd; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">オフラインHTML版 Lite（¥0）をダウンロード</a>
       <a href="https://note.com/hiroshima1989/n/nfd3756c4473b" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#fff; color:#0f766e; border:1px solid #99f6e4; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; font-size:0.88rem;">BOOTH売上CSVの3つの罠（解説note）</a>
     </div>
@@ -341,7 +358,7 @@
     <span>·</span>
     <a href="https://mg-ventures.booth.pm/items/9233823" target="_blank" rel="noopener noreferrer">無料HTML版 Lite (¥0)</a>
     <span>·</span>
-    <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer">クリ帳CSV ローカル Pro (先着20名 ¥1,480・通常¥3,480)</a>
+    <a href="https://mg-ventures.booth.pm/items/9233977" target="_blank" rel="noopener noreferrer">クリ帳CSV ローカル Pro (先着5名 ¥500〜・通常¥3,480)</a>
     <span>·</span>
     <a href="https://mscsupport2026-lab.github.io/" target="_blank" rel="noopener noreferrer">MG Ventures 無料ローカルツール館</a>
   </footer>
